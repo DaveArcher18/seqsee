@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JoeyBF/SeqSee/refs/tags/v0.3.1/seqsee/input_schema.json",
+  "edges": [
+    {
+      "attributes": [
+        {
+          "color": "#d6654f",
+          "thickness": 0.028
+        }
+      ],
+      "label": "d_2",
+      "source": "alpha",
+      "target": "beta"
+    }
+  ],
+  "header": {
+    "chart": {
+      "height": {
+        "max": 6,
+        "min": 0
+      },
+      "scale": 60,
+      "width": {
+        "max": 8,
+        "min": 0
+      }
+    },
+    "metadata": {
+      "displaytitle": "E_2",
+      "htmltitle": "SeqSee Editor compatibility fixture",
+      "title": "A small spectral sequence"
+    }
+  },
+  "nodes": {
+    "alpha": {
+      "label": "\\mathbb{Z}/2",
+      "x": 1,
+      "y": 2
+    },
+    "beta": {
+      "label": "\\mathbb{Z}/2",
+      "x": 3,
+      "y": 1
+    },
+    "unit": {
+      "label": "\\mathbb{Z}",
+      "x": 0,
+      "y": 0
+    }
+  }
+}

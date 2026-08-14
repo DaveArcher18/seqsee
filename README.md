@@ -1,6 +1,6 @@
 # SeqSee Editor
 
-SeqSee Editor is a planned visual authoring tool for
+SeqSee Editor is a visual authoring tool for
 [SeqSee](https://github.com/JoeyBF/SeqSee), the existing schema-based spectral
 sequence visualizer by Joey Beauvais-Feisthauer and Dan Isaksen.
 
@@ -9,7 +9,8 @@ create nodes, drag to connect them, edit labels and styles in place, and leave
 with portable source. Its primary output is valid **SeqSee JSON**, which the
 upstream `seqsee` command can turn into an interactive HTML chart.
 
-> **Status:** product planning. There is no editor yet.
+**Live editor:**
+[davearcher18.github.io/seqsee-editor](https://davearcher18.github.io/seqsee-editor/)
 
 ## First useful workflow
 
@@ -28,24 +29,37 @@ upstream `seqsee` command can turn into an interactive HTML chart.
 SeqSee Editor authors input for SeqSee; it does not replace SeqSee's renderer
 and does not compute a spectral sequence.
 
-## Product posture
+## Included in the first version
 
-- **Schema-native:** exported documents follow SeqSee's public JSON Schema.
-- **Local-first:** chart editing and JSON export require no account or server.
-- **Upstream-compatible:** real SeqSee conversion is the compatibility oracle.
-- **Low ceremony:** opening the app should land directly in a usable grid.
-- **Narrow initially:** author charts and collections before adding importers,
-  collaboration, or new output formats.
+- SVG bidegree grid with node placement and drag-to-move editing;
+- target and offset edges, labels, colors, patterns, arrow tips, and curves;
+- KaTeX previews for node and edge labels;
+- multiple chart pages exported as embedded SeqSee collections;
+- undo, redo, keyboard shortcuts, local autosave, and JSON import;
+- deterministic JSON export validated against the SeqSee 0.3.1 schema; and
+- an automated compatibility fixture rendered by the real upstream CLI.
 
-## Proposed implementation shape
+## Development
 
-A static TypeScript application can render the editing canvas in SVG and
-preview labels with KaTeX. The durable document should use SeqSee's own
-`header`, `nodes`, `edges`, and `charts` structures; selection, undo history,
-and other editor-only state remain separate. CI can validate fixtures against
-the pinned upstream schema and run the real SeqSee package over them.
+Requires Node.js 22 or newer:
 
-The UI framework is deliberately not committed in this planning scaffold.
+```bash
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+The durable document uses SeqSee's own `header`, `nodes`, `edges`, and `charts`
+structures. Selection, viewport, undo history, and other editor-only state stay
+outside the exported document.
+
+The compatibility fixture can be checked with SeqSee itself:
+
+```bash
+python -m pip install seqsee==0.3.1
+seqsee tests/fixtures/editor-chart.json editor-chart.html
+```
 
 ## Start here
 
