@@ -1,58 +1,55 @@
-# SeqSee
+# SeqSee Editor
 
-SeqSee is a planned visual editor for spectral-sequence charts: put LaTeX
-labels on a bidegree grid, draw page-aware differentials, move between pages,
-and copy clean LaTeX into a paper or set of notes.
+SeqSee Editor is a planned visual authoring tool for
+[SeqSee](https://github.com/JoeyBF/SeqSee), the existing schema-based spectral
+sequence visualizer by Joey Beauvais-Feisthauer and Dan Isaksen.
 
-The interaction model is inspired by [quiver](https://q.uiver.app/), while the
-initial export target is the
-[`spectralsequences`](https://ctan.org/pkg/spectralsequences) LaTeX package.
+The editor should feel like [quiver](https://q.uiver.app/): click on a grid to
+create nodes, drag to connect them, edit labels and styles in place, and leave
+with portable source. Its primary output is valid **SeqSee JSON**, which the
+upstream `seqsee` command can turn into an interactive HTML chart.
 
 > **Status:** product planning. There is no editor yet.
 
-## First useful version
+## First useful workflow
 
-The smallest convincing loop is:
+1. Start a chart and choose its coordinate range.
+2. Click a bidegree to add a SeqSee node; enter an optional LaTeX label.
+3. Drag between nodes to add an edge, then adjust its label, curve, or style.
+4. Add more charts to form a SeqSee collection, for example `E_2`, `E_3`, and
+   `E_\infty` pages.
+5. Validate and download a JSON document accepted by SeqSee.
+6. Generate the upstream visualization:
 
-1. Create a chart and choose its axes, visible range, and grading convention.
-2. Double-click a bidegree and enter a raw LaTeX label such as `\mathbb{Z}/2`.
-3. Drag from one entry to another to add a differential on the current page.
-4. Copy the page forward, make the next page's changes explicitly, and switch
-   between the resulting page snapshots.
-5. Copy deterministic LaTeX or save the chart as a portable JSON document.
+   ```bash
+   seqsee input.json output.html
+   ```
 
-SeqSee is an editor and exporter, not a spectral-sequence calculator. In
-particular, it must not infer an `E_{r+1}` page from group labels and an arrow:
-that data does not determine the relevant kernels and quotients.
+SeqSee Editor authors input for SeqSee; it does not replace SeqSee's renderer
+and does not compute a spectral sequence.
 
 ## Product posture
 
-- **Local-first:** charts should work without an account or server.
-- **Low ceremony:** opening the app should land directly in the editor.
-- **Semantically honest:** later pages are authored facts, not invented
-  consequences of earlier drawings.
-- **Portable:** the durable source is a small, versioned JSON document; LaTeX
-  is a deterministic export.
-- **Narrow initially:** edit and export charts well before attempting import,
-  collaboration, or mathematical computation.
+- **Schema-native:** exported documents follow SeqSee's public JSON Schema.
+- **Local-first:** chart editing and JSON export require no account or server.
+- **Upstream-compatible:** real SeqSee conversion is the compatibility oracle.
+- **Low ceremony:** opening the app should land directly in a usable grid.
+- **Narrow initially:** author charts and collections before adding importers,
+  collaboration, or new output formats.
 
 ## Proposed implementation shape
 
-A static TypeScript web app is enough for the first version. The grid, entries,
-and arrows can be rendered in SVG; KaTeX can preview labels; editor state can
-remain in the browser; and a pure exporter can compile the same semantic model
-to LaTeX. React plus Vite is a reasonable starting point, but that choice is
-deliberately not committed in this planning-only scaffold.
+A static TypeScript application can render the editing canvas in SVG and
+preview labels with KaTeX. The durable document should use SeqSee's own
+`header`, `nodes`, `edges`, and `charts` structures; selection, undo history,
+and other editor-only state remain separate. CI can validate fixtures against
+the pinned upstream schema and run the real SeqSee package over them.
+
+The UI framework is deliberately not committed in this planning scaffold.
 
 ## Start here
 
 - [Product brief](docs/PRODUCT.md)
 - [Domain language](CONTEXT.md)
-
-## Reference projects
-
-- [quiver](https://q.uiver.app/) — the interaction benchmark
-- [spectralsequences on CTAN](https://ctan.org/pkg/spectralsequences) — the
-  proposed first LaTeX backend
-- [spectralsequences source](https://github.com/SpectralSequences/latex) —
-  syntax, examples, and exporter compatibility target
+- [Upstream SeqSee](https://github.com/JoeyBF/SeqSee)
+- [SeqSee on PyPI](https://pypi.org/project/seqsee/)

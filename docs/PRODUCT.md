@@ -2,137 +2,167 @@
 
 ## One-sentence pitch
 
-SeqSee is the Quiver-like editor for drawing spectral-sequence pages and
-exporting them as maintainable LaTeX.
+SeqSee Editor is the Quiver-like authoring frontend for producing valid input
+for the existing SeqSee spectral-sequence visualizer.
+
+## Relationship to upstream
+
+[SeqSee](https://github.com/JoeyBF/SeqSee) already provides the durable
+interchange format and renderer:
+
+- a JSON Schema for a single chart or a collection of charts;
+- nodes positioned by integer or absolute coordinates;
+- edges targeting another node or a relative offset;
+- labels, curves, colors, reusable attribute aliases, and chart metadata;
+- conversion of JSON into interactive HTML; and
+- collections that can bundle multiple spectral-sequence pages.
+
+This project fills the missing authoring step. Its output is SeqSee JSON, not a
+competing internal format. The upstream CLI remains the final rendering and
+compatibility authority.
 
 ## The job
 
-Today, a mathematician who already knows what belongs on a spectral-sequence
-chart still has to translate that knowledge into package syntax and repeatedly
-tune coordinates, labels, differentials, and page visibility. SeqSee should
-make this a direct manipulation task without hiding or replacing the resulting
-LaTeX.
+A mathematician should be able to turn a spectral-sequence sketch into a
+SeqSee document without hand-authoring node IDs, coordinates, edge references,
+Bezier control points, or repeated styling objects.
 
-The first audience is a mathematician preparing notes, a talk, or a paper—not
-someone asking software to compute a spectral sequence.
+The editor is for mathematicians who know what belongs on the chart. It does
+not calculate groups, later pages, or differentials.
 
 ## MVP contract
 
-### Author a chart
+### Author one chart
 
-- Choose horizontal and vertical axis labels and finite visible ranges.
-- Choose a supported grading convention.
-- Pan and zoom a bidegree grid.
-- Add, edit, move, duplicate, and delete entries containing raw LaTeX labels.
-- Support more than one entry at a bidegree without silently merging them.
+- Configure the visible integer coordinate range and basic metadata.
+- Click a grid location to create a node with a stable generated ID.
+- Enter or edit a raw LaTeX label with a KaTeX preview.
+- Support multiple nodes at one bidegree through SeqSee's `position` field.
+- Move, duplicate, and delete nodes without breaking edge references.
 
-### Draw differentials
+### Connect and style it
 
-- Drag from a source entry to a target entry.
-- Attach the differential to the current page `r`.
-- Infer `r` from the displacement when the chosen grading convention makes it
-  unambiguous; otherwise ask for it.
-- Warn about a displacement that conflicts with the chosen convention, while
-  allowing an explicitly marked free-form connection later if users need it.
+- Drag between nodes to create an edge.
+- Create an offset edge when no target node exists.
+- Edit an optional label and the schema-supported arrow tip, pattern, color,
+  thickness, and size attributes.
+- Adjust one- or two-point Bezier curves visually.
+- Start with direct attributes; expose reusable aliases after the basic loop is
+  reliable.
 
-### Work with pages
+### Assemble pages
 
-- Switch between explicitly authored `E_r` pages.
-- Create a later page by copying an earlier page as an editing convenience.
-- Let entries declare page lifetimes where that is less repetitive.
-- Never claim that copying or hiding entries computes homology.
+- Add, rename, reorder, duplicate, and remove Charts in a Collection.
+- Present Charts as pages when the user labels them `E_2`, `E_3`, and so on.
+- Treat each page as explicitly authored data; never derive it mathematically
+  from another page.
+- Export embedded Chart objects first. Preserve external filename references
+  on import later, rather than making them an MVP editing requirement.
 
-### Leave with portable output
+### Leave with upstream-compatible output
 
-- Copy a minimal LaTeX snippet targeting `spectralsequences`.
-- Show a live, selectable preview of the generated code.
-- Download and reopen a versioned JSON Chart Document.
-- Produce byte-for-byte stable output from unchanged input.
+- Validate the document against a pinned copy of SeqSee's JSON Schema.
+- Show validation failures at the relevant field or visual object.
+- Download readable, deterministic JSON with the upstream `$schema` URL.
+- Copy JSON to the clipboard.
+- Run exported fixtures through SeqSee in automated compatibility tests.
 
 ## Explicit non-goals for the MVP
 
-- Computing groups, kernels, images, extensions, or later pages.
-- Proving that a differential exists or is nonzero.
-- Importing arbitrary handwritten TikZ or LaTeX.
+- Replacing or forking the SeqSee renderer.
+- Computing spectral-sequence data or later pages.
+- Inferring that an Edge is a differential from its displacement.
+- TikZ, PDF, raw SVG, or standalone LaTeX chart export.
+- Importing arbitrary CSV formats.
 - Accounts, cloud storage, realtime collaboration, or a backend.
-- Supporting every spectral-sequence package at launch.
-- General-purpose diagram editing.
+- Supporting schema extensions that upstream SeqSee does not accept.
 
-## Mathematical safety boundary
+LaTeX remains relevant inside titles and labels because SeqSee renders those
+with KaTeX. A future TikZ or LaTeX chart exporter would be a separate output
+profile, not the foundation of the editor.
 
-A drawn differential between labels such as `\mathbb{Z}/4` and `\mathbb{Z}/2`
-does not specify the underlying homomorphism, and the labels and arrow do not
-determine the next page. SeqSee therefore treats every page transition as
-authored chart data. It may offer duplication, visibility lifetimes, and
-consistency warnings, but those are editing aids rather than computations.
+## Data boundary
+
+Use the upstream structures directly as the durable document:
+
+- `header.metadata`, `header.coordinates`, and `header.chart`;
+- `header.aliases.colors` and `header.aliases.attributes`;
+- the keyed `nodes` object;
+- the ordered `edges` array; or
+- the ordered `charts` array for a Collection.
+
+Keep selection, hover state, viewport, drag state, unsaved label drafts, and
+undo history outside that document. This prevents UI implementation details
+from leaking into exported JSON or requiring an incompatible schema fork.
 
 ## Recommended first technical slice
 
-Build one vertical slice before adding a full tool palette:
+Build one end-to-end chart before a large toolbar:
 
-1. A fixed `0...8` by `0...8` SVG grid with a page selector.
-2. Double-click to create and edit an entry with a KaTeX preview.
-3. Drag between entries to create a differential.
-4. Serialize the result to a small versioned JSON object.
-5. Generate a compiling `spectralsequences` example and lock it down with a
-   golden-file test.
+1. Load the upstream `single_node.json` fixture.
+2. Render an editable `0...8` by `0...8` SVG grid.
+3. Add two nodes and drag an edge between them.
+4. Edit a LaTeX label and one direct color attribute.
+5. Export deterministic JSON.
+6. Validate it against the pinned schema.
+7. Run `seqsee exported.json exported.html` successfully in a test.
 
-That slice tests the three risky seams early: interaction geometry,
-page-aware semantics, and compatibility with the LaTeX package.
+That slice tests the risky seams: coordinate interaction, stable node identity,
+edge integrity, schema conformance, and real upstream conversion.
 
 ## Suggested architecture
 
 Keep four boundaries visible even if they initially live in one frontend:
 
-- **Document model:** versioned Chart Document with no browser or LaTeX types.
-- **Editor state:** selection, drag state, viewport, undo/redo, and transient
-  drafts.
-- **Renderer:** SVG geometry and KaTeX label preview derived from the document.
-- **Exporter:** a pure transformation from Chart Document to a named LaTeX
-  profile.
+- **SeqSee document:** exact upstream-compatible data with no browser types.
+- **Editor session:** selection, viewport, history, and transient drafts.
+- **Editing canvas:** SVG geometry and KaTeX label previews.
+- **Compatibility layer:** pinned schema validation and fixture conversion with
+  the upstream Python package.
 
-The exporter boundary matters more than the choice of UI framework. It permits
-future backends—plain TikZ, another LaTeX package, or Typst—without making the
-saved document package-specific.
+A static TypeScript app is sufficient for authoring and export. The first
+version does not need to run Python in the browser. During development and CI,
+the upstream package can generate the authoritative HTML from exported test
+fixtures.
 
 ## Milestones
 
-### 0. Compatibility spike
+### 0. Upstream compatibility spike
 
-- Hand-author two representative charts: a sparse chart and a chart with
-  changed labels across at least two pages.
-- Express them in `spectralsequences` and compile them.
-- Record which concepts map cleanly and which require SeqSee conventions.
+- Pin the supported SeqSee release and its JSON Schema.
+- Re-export `single_node.json` and `curves.json` without semantic changes.
+- Confirm that the real SeqSee CLI accepts generated fixtures.
+- Record any schema behavior relied on by examples but not expressed by the
+  schema itself.
 
-### 1. Single-page editor
+### 1. Single-chart editor
 
-- Grid navigation, entry editing, differentials, undo/redo, JSON save/load.
-- Deterministic LaTeX export for one page.
+- Grid navigation, node editing, target edges, undo/redo, JSON import/export.
+- Inline schema validation and upstream conversion tests.
 
-### 2. Page-aware editor
+### 2. Rich chart editing
 
-- Explicit page creation and switching, page lifetimes, copy-forward workflow.
-- Export and visually verify a multi-page fixture.
+- Multiple nodes per bidegree, offset edges, Bezier handles, attributes, and
+  aliases.
+- Metadata and chart dimensions.
 
-### 3. Quiver-level polish for the narrow workflow
+### 3. Collections and polish
 
-- Keyboard-first editing, multi-select, alignment, curved/overlapping arrows,
+- Multi-page collection workflow, keyboard-first editing, multi-select,
   shareable URL encoding, and a small example gallery.
 
 ## Decisions to make with the first user
 
-The first short design session should settle:
-
-1. Which grading convention and axis labels should be the default?
-2. Do entries primarily represent whole groups, individual classes, or both in
-   the same chart?
-3. Is `spectralsequences` the LaTeX dialect already used in the target notes?
-4. What is the smallest real two-page example that would make the tool useful?
-5. Must overlapping classes and multiplicities be in the very first demo?
+1. Which real SeqSee JSON file should be the acceptance example?
+2. Are nodes usually whole groups, individual classes, or both?
+3. Which attributes must be visually editable in the first demo?
+4. Are offset edges and curved edges required immediately?
+5. Is downloading JSON enough, or must the first hosted version also return
+   the generated SeqSee HTML?
 
 ## Success test
 
-Give a mathematician one real two-page example. Without reading a manual, they
-should be able to reproduce it visually, copy the generated LaTeX into a
-minimal document, compile it, and make one later edit faster in SeqSee than by
-editing the package commands directly.
+Give a mathematician one real two-page example. Without reading the JSON
+Schema, they should reproduce it visually, download a valid Collection, run it
+through SeqSee, and get the intended interactive HTML without hand-editing the
+JSON.

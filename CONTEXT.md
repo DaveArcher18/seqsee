@@ -1,48 +1,48 @@
-# Spectral-Sequence Chart Editor
+# SeqSee Document Authoring
 
-This context describes the mathematical document that SeqSee edits. Its
-language keeps authored chart data separate from mathematical consequences
-that the editor is not able to compute.
+This context describes the SeqSee-compatible document that the editor authors.
+Its language follows the upstream JSON Schema rather than inventing a second
+spectral-sequence representation.
 
 ## Language
 
-**Chart Document**:
-The complete portable description of one spectral-sequence chart, including
-its coordinate system, pages, entries, differentials, and presentation data.
-_Avoid_: Diagram file, project
+**SeqSee Document**:
+A JSON document conforming to the SeqSee input schema. It represents either one
+Chart or one Collection.
+_Avoid_: Editor project, diagram file
+
+**Chart**:
+One SeqSee visualization containing a Header, Nodes, and Edges.
+_Avoid_: Canvas, diagram
+
+**Collection**:
+An ordered set of Charts bundled by SeqSee into one navigable output.
+_Avoid_: Workbook, project
 
 **Page**:
-An explicitly authored `E_r` view for a particular page number `r`. A Page is
-not automatically derived from the preceding Page.
-_Avoid_: Slide, layer
+A mathematical spectral-sequence page represented by a Chart in a Collection.
+Page is user-facing language, while Chart remains the stored SeqSee concept.
+_Avoid_: Layer, slide
 
-**Bidegree**:
-An integer coordinate pair in the Chart Document's chosen axes.
-_Avoid_: Position, point
+**Header**:
+The Chart section containing metadata, coordinate choices, dimensions, and
+reusable styling aliases.
+_Avoid_: Settings
 
-**Cell**:
-The editable grid location corresponding to one Bidegree. A Cell may contain
-zero, one, or several Entries.
-_Avoid_: Group
+**Node**:
+A named SeqSee visual element placed at integer or absolute coordinates, with
+an optional label and attributes.
+_Avoid_: Entry, group value
 
-**Entry**:
-User-authored mathematical content placed at a Bidegree on one or more Pages.
-Its LaTeX label may denote a group, class, generator, or other chart notation;
-SeqSee does not interpret it.
-_Avoid_: Group value, node
+**Edge**:
+A directed SeqSee visual relation from a source Node to either a target Node or
+a relative offset, with optional label, curve, and attributes.
+_Avoid_: Differential, arrow
 
-**Differential**:
-A user-authored directed connection on Page `r`, labelled `d_r`, between a
-source and target Entry. It records a claim for display; it is not a
-calculation or proof that the differential exists.
-_Avoid_: Arrow, edge
+**Alias**:
+A named reusable color or attribute definition in the Header.
+_Avoid_: Theme token, preset
 
-**Grading Convention**:
-The declared rule relating a Differential's page number to the displacement
-between its source and target Bidegrees.
-_Avoid_: Arrow direction
-
-**Page Lifetime**:
-The explicit inclusive range of Pages on which an Entry is displayed. A Page
-Lifetime is authored metadata, not a computed survival claim.
-_Avoid_: Persistence
+**Attribute**:
+A SeqSee styling value applied directly or through an Alias to a Node or Edge.
+_Avoid_: CSS, property
